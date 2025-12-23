@@ -1,17 +1,16 @@
-const express = require("express");
-const userRoutes = require("./routes/userRoutes");
+  console.log("🔥 THIS IS TASK 2 APP.JS 🔥");
 
-const app = express();
+  require("dotenv").config();
+  const express = require("express");
+  const userRoutes = require("./routes/userRoutes");
 
-// Middleware
-app.use(express.json());
+  const app = express();
 
-// Routes
-app.use("/users", userRoutes);
+  app.use(express.json());
+  app.use("/users", userRoutes);
 
-// Test route
-app.get("/", (req, res) => {
-  res.send("Users API is running");
-});
+  app.get("/", (req, res) => {
+    res.send("Task 2 API running");
+  });
 
-module.exports = app;
+  module.exports = app;

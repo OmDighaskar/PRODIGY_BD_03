@@ -1,87 +1,53 @@
-const { v4: uuidv4 } = require("uuid");
-const userStore = require("../data/userStore");
+const User = require("../models/User");
 const { isValidEmail } = require("../utils/validators");
 
 // CREATE
-exports.createUser = (req, res) => {
+exports.createUser = async (req, res) => {
   const { name, email, age } = req.body;
 
   if (!name || !email || age === undefined) {
-    return res.status(400).json({ error: "All fields are required" });
+    return res.status(400).json({ error: "All fields required" });
   }
 
   if (!isValidEmail(email)) {
-    return res.status(400).json({ error: "Invalid email format" });
+    return res.status(400).json({ error: "Invalid email" });
   }
 
-  if (typeof age !== "number" || age <= 0) {
-    return res.status(400).json({ error: "Age must be a positive number" });
+  try {
+    const user = await User.create({ name, email, age });
+    res.status(201).json(user);
+  } catch (err) {
+    res.status(400).json({ error: err.message });
   }
-
-  const user = {
-    id: uuidv4(),
-    name,
-    email,
-    age
-  };
-
-  userStore.add(user);
-  res.status(201).json(user);
 };
 
 // READ ALL
-exports.getAllUsers = (req, res) => {
-  res.json(userStore.getAll());
+exports.getAllUsers = async (req, res) => {
+  const users = await User.findAll();
+  res.json(users);
 };
 
 // READ ONE
-exports.getUserById = (req, res) => {
-  const user = userStore.getById(req.params.id);
-
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
-
+exports.getUserById = async (req, res) => {
+  const user = await User.findByPk(req.params.id);
+  if (!user) return res.status(404).json({ error: "User not found" });
   res.json(user);
 };
 
 // UPDATE
-exports.updateUser = (req, res) => {
-  const user = userStore.getById(req.params.id);
+exports.updateUser = async (req, res) => {
+  const user = await User.findByPk(req.params.id);
+  if (!user) return res.status(404).json({ error: "User not found" });
 
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
-
-  const { name, email, age } = req.body;
-
-  if (email && !isValidEmail(email)) {
-    return res.status(400).json({ error: "Invalid email format" });
-  }
-
-  if (age !== undefined && (typeof age !== "number" || age <= 0)) {
-    return res.status(400).json({ error: "Age must be a positive number" });
-  }
-
-  const updatedUser = {
-    ...user,
-    name: name ?? user.name,
-    email: email ?? user.email,
-    age: age ?? user.age
-  };
-
-  userStore.update(req.params.id, updatedUser);
-  res.json(updatedUser);
+  await user.update(req.body);
+  res.json(user);
 };
 
 // DELETE
-exports.deleteUser = (req, res) => {
-  const user = userStore.getById(req.params.id);
+exports.deleteUser = async (req, res) => {
+  const user = await User.findByPk(req.params.id);
+  if (!user) return res.status(404).json({ error: "User not found" });
 
-  if (!user) {
-    return res.status(404).json({ error: "User not found" });
-  }
-
-  userStore.remove(req.params.id);
+  await user.destroy();
   res.status(204).send();
 };
