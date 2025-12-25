@@ -16,6 +16,14 @@ const User = sequelize.define("User", {
     allowNull: false,
     unique: true
   },
+  password: {
+    type: DataTypes.STRING,
+    allowNull: false
+  },
+  role: {
+    type: DataTypes.STRING,
+    defaultValue: "user" // admin | user | owner
+  },
   age: {
     type: DataTypes.INTEGER,
     allowNull: false

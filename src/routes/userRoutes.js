@@ -1,12 +1,17 @@
 const express = require("express");
 const router = express.Router();
 const userController = require("../controllers/userController");
+const { authenticate, authorize } = require("../middlewares/authMiddleware");
 
-// CRUD Routes
-router.post("/", userController.createUser);
-router.get("/", userController.getAllUsers);
-router.get("/:id", userController.getUserById);
-router.put("/:id", userController.updateUser);
-router.delete("/:id", userController.deleteUser);
+// Only admin can see all users
+router.get(
+  "/",
+  authenticate,
+  authorize("admin"),
+  userController.getAllUsers
+);
+
+// Any logged-in user can see own profile by ID
+router.get("/:id", authenticate, userController.getUserById);
 
 module.exports = router;
